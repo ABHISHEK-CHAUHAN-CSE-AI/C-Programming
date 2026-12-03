@@ -1,0 +1,32 @@
+#include <stdio.h>
+
+int main() {
+    int n, i, j;
+    int primarySum = 0, secondarySum = 0;
+
+    printf("Matrix ka size (N) enter karein (max 10): ");
+    scanf("%d", &n);
+
+    if (n <= 0 || n > 10) {
+        printf("Invalid size! 1 se 10 ke beech ka number dalein.\n");
+        return 1;
+    }
+
+    int matrix[10][10];
+    printf("%d x %d matrix ke elements enter karein:\n", n, n);
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            scanf("%d", &matrix[i][j]);
+        }
+    }
+
+    for (i = 0; i < n; i++) {
+        primarySum += matrix[i][i];
+        secondarySum += matrix[i][n - 1 - i];
+    }
+
+    printf("\nPrimary Diagonal Sum: %d\n", primarySum);
+    printf("Secondary Diagonal Sum: %d\n", secondarySum);
+
+    return 0;
+}
