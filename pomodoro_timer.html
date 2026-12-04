@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Focus Timer</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #111827;
+      color: #f9fafb;
+    }
+    .box {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      background: #1f2937;
+      padding: 28px 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+    }
+    .mode {
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .time {
+      font-size: 3.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 22px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #toggle { background: #22c55e; color: #052e16; }
+    #reset { background: #374151; color: #f9fafb; }
+    .sessions {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="mode" class="mode">Focus Session</div>
+    <div id="time" class="time">25:00</div>
+    <div class="controls">
+      <button id="toggle">Start</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="sessions">Completed cycles: <span id="cycles">0</span></div>
+  </div>
+
+  <script>
+    const FOCUS_SEC = 25 * 60;
+    const BREAK_SEC = 5 * 60;
+
+    let isFocus = true;
+    let remaining = FOCUS_SEC;
+    let cycles = 0;
+    let timerId = null;
+
+    const modeEl = document.getElementById("mode");
+    const timeEl = document.getElementById("time");
+    const toggleBtn = document.getElementById("toggle");
+    const resetBtn = document.getElementById("reset");
+    const cyclesEl = document.getElementById("cycles");
+
+    function render() {
+      const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const secs = String(remaining % 60).padStart(2, "0");
+      timeEl.textContent = `${mins}:${secs}`;
+      modeEl.textContent = isFocus ? "Focus Session" : "Short Break";
+      cyclesEl.textContent = cycles;
+    }
+
+    function tick() {
+      if (remaining > 0) {
+        remaining--;
+        render();
+        return;
+      }
+
+      if (isFocus) {
+        cycles++;
+        isFocus = false;
+        remaining = BREAK_SEC;
+      } else {
+        isFocus = true;
+        remaining = FOCUS_SEC;
+      }
+      render();
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        toggleBtn.textContent = "Start";
+      } else {
+        timerId = setInterval(tick, 1000);
+        toggleBtn.textContent = "Pause";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      isFocus = true;
+      remaining = FOCUS_SEC;
+      toggleBtn.textContent = "Start";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
